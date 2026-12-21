@@ -37,4 +37,3 @@ theorem local_relabel {eta : ℝ} (f : Pattern) (rx : Fin 5 → Fin 5) (cy : Fin
   simp only [indicator,s,flipOutcome_eq]
 
 end Detection
-#print axioms Detection.local_relabel

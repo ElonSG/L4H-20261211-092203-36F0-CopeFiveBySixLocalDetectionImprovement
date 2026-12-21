@@ -56,4 +56,3 @@ theorem allPR (f : Pattern) : isLocal (lossy (13/30) (pr f)) := by
   exact local_relabel _ _ _ _ _ (local_columns l hl)
 
 end Detection
-#print axioms Detection.allPR

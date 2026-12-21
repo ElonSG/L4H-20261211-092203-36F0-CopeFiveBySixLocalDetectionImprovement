@@ -59,4 +59,3 @@ theorem local_mixture (eta : ℝ) (w : ι → ℝ) (p : ι → Box) (hw : ∀ i,
     ring
 
 end Detection
-#print axioms Detection.local_mixture

@@ -96,5 +96,3 @@ theorem theta_facts (u v t : ℝ) (hu : 0≤u ∧ u≤1) (hv : 0≤v ∧ v≤1)
     ring
 
 end Detection
-#print axioms Detection.joint_bounds
-#print axioms Detection.theta_facts

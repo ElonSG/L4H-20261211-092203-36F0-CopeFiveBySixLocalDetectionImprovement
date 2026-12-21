@@ -87,4 +87,3 @@ theorem local_partial (da : Fin 5 → Bool) (db : Fin 6 → Bool) (sa : Fin 5 �
   exact local_postprocess (allPR parity) _ _
 
 end Detection
-#print axioms Detection.local_partial

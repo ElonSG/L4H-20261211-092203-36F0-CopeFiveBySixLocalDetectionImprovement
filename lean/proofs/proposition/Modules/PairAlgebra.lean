@@ -124,4 +124,3 @@ theorem pairMix_sign (w : M → ℝ) (v : N → ℝ) (A B : M → Bool) (Z : N �
   ring
 
 end Detection
-#print axioms Detection.pairMix_sign

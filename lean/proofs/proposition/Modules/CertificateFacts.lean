@@ -50,6 +50,3 @@ theorem valid_parity (h : valid c = true) (r : Rectangle) (hr : r ∈ c.terms) (
   simpa [ha,hb] using hxy
 
 end Detection
-#print axioms Detection.valid_total
-#print axioms Detection.valid_both
-#print axioms Detection.valid_parity

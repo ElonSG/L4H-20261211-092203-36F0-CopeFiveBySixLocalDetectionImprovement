@@ -106,5 +106,3 @@ theorem mask_both (u : ι → ℝ) (hu : ∀ i, 0 ≤ u i ∧ u i ≤ 1) (i j : 
   simpa using ENNReal.toReal_ofReal (le_min (hu i).1 (hu j).1)
 
 end Detection
-#print axioms Detection.mask_total
-#print axioms Detection.mask_both

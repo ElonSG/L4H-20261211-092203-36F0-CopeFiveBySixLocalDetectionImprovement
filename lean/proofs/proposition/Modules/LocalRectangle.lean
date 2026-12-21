@@ -94,5 +94,3 @@ theorem average_formula (dA dB u v : Bool) (a b : Option Bool) :
     cases dA <;> cases dB <;> cases u <;> cases v <;> norm_num [average, event, output]
 
 end Detection
-#print axioms Detection.mass_both
-#print axioms Detection.average_formula

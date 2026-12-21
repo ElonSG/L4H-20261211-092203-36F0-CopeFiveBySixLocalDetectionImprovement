@@ -96,4 +96,3 @@ theorem allNS (p : Box) (hp : isNoSignalling p) : isLocal (lossy (13/30) p) := b
 theorem solution : wishpool_target_prop := frozen.mpr ⟨(13:ℝ)/30,by norm_num,by norm_num,allNS⟩
 
 end Detection
-#print axioms Detection.solution

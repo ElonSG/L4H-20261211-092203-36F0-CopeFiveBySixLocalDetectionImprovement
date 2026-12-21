@@ -64,4 +64,3 @@ theorem local_of_ensemble {ι : Type} [Fintype ι] (w : ι → ℝ) (s : ι → 
     · simp
 
 end Detection
-#print axioms Detection.local_of_ensemble

@@ -84,4 +84,3 @@ theorem local_certificate (c : Certificate) (h : valid c = true) :
     ring
 
 end Detection
-#print axioms Detection.local_certificate

@@ -63,5 +63,3 @@ theorem local_orbit {l m : List (Fin 16)} (h : Orbit l m) (hl : l.length=6)
   | trans h1 h2 ih1 ih2 => exact ih1 hl (ih2 ((orbit_length h1).symm.trans hl) hm)
 
 end Detection
-#print axioms Detection.step_physical
-#print axioms Detection.local_orbit

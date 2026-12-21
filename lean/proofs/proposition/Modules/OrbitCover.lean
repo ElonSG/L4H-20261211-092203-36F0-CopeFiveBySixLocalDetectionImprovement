@@ -42,5 +42,3 @@ theorem cover (l : List (Fin 16)) (hl : l.length ≤ 6) : ∃ r ∈ reps l.lengt
     exact ⟨s, hs, Orbit.trans hb hbs⟩
 
 end Detection
-#print axioms Detection.extension
-#print axioms Detection.cover

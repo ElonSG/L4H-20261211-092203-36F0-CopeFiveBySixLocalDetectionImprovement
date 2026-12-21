@@ -68,4 +68,3 @@ theorem sortColumns_perm (l : List (Fin 16)) : l.Perm (sortColumns l) := by
   | cons a l ih => exact (ih.cons a).trans (insertOrdered_perm _ _)
 
 end Detection
-#print axioms Detection.orbit_cons

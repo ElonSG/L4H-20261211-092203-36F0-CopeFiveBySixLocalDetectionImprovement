@@ -41,4 +41,3 @@ theorem perm_get {α : Type} {l m : List α} (h : l.Perm m) :
     exact ⟨e.trans f, fun i => (he i).trans (hf (e i))⟩
 
 end Detection
-#print axioms Detection.perm_get
