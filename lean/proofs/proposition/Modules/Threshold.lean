@@ -55,7 +55,6 @@ theorem maskWeight_nonneg (u : ι → ℝ) (m : ι → Bool) : 0 ≤ maskWeight 
 
 variable [Fintype ι] [DecidableEq ι]
 
-set_option maxRecDepth 4096 in
 theorem mask_sum (u : ι → ℝ) (P : (ι → Bool) → Prop) [DecidablePred P] :
     (∑ m : ι → Bool, if P m then maskWeight u m else 0) = (volume (Ioc (0:ℝ) 1 ∩ {t | P (mask u t)})).toReal := by
   classical

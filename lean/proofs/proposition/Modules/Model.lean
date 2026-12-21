@@ -37,20 +37,19 @@ theorem pr_marginal_right (f : Pattern) (x : Fin 5) (y : Fin 6) (b : Bool) :
     ∑ a : Bool, pr f x y a b = 1/2 := by
   cases b <;> cases h : f x y <;> simp [pr, h]
 
-set_option maxRecDepth 4096 in
-theorem local_of_ensemble {ι : Type} [Fintype ι] (w : ι → ℝ) (s : ι → Strategy)
-    (hw : ∀ i,0 ≤ w i) (hsum : ∑ i, w i=1) (q : LossyBox)
-    (hq : ∀ x y a b, q x y a b = ∑ i, w i * indicator (s i) x y a b) : isLocal q := by
+theorem ensemble_pushforward {ι σ : Type} [Fintype ι] [Fintype σ]
+    (w : ι → ℝ) (s : ι → σ) (hw : ∀ i,0≤w i) (hsum : ∑ i,w i=1) :
+    ∃ v : σ → ℝ, (∀ t,0≤v t) ∧ (∑ t,v t=1) ∧
+      ∀ f : σ → ℝ, (∑ i,w i*f (s i)) = ∑ t,v t*f t := by
   classical
-  let v : Strategy → ℝ := fun t => ∑ i, if s i=t then w i else 0
+  let v : σ → ℝ := fun t => ∑ i, if s i=t then w i else 0
   refine ⟨v, ?_, ?_, ?_⟩
   · intro t
     exact Finset.sum_nonneg (fun i _ => by split <;> simp [hw i])
   · unfold v
     rw [Finset.sum_comm]
     simpa using hsum
-  · intro x y a b
-    rw [hq]
+  · intro f
     unfold v
     simp only [Finset.sum_mul]
     rw [Finset.sum_comm]
@@ -58,9 +57,17 @@ theorem local_of_ensemble {ι : Type} [Fintype ι] (w : ι → ℝ) (s : ι → 
     intro i hi
     symm
     rw [Finset.sum_eq_single (s i)]
-    · simp [indicator]
+    · simp
     · intro t ht hne
       simp [Ne.symm hne]
     · simp
+
+theorem local_of_ensemble {ι : Type} [Fintype ι] (w : ι → ℝ) (s : ι → Strategy)
+    (hw : ∀ i,0 ≤ w i) (hsum : ∑ i, w i=1) (q : LossyBox)
+    (hq : ∀ x y a b, q x y a b = ∑ i, w i * indicator (s i) x y a b) : isLocal q := by
+  obtain ⟨v,hv,hs,hf⟩ := ensemble_pushforward w s hw hsum
+  refine ⟨v,hv,hs,?_⟩
+  intro x y a b
+  exact (hq x y a b).trans (hf (fun t => indicator t x y a b))
 
 end Detection

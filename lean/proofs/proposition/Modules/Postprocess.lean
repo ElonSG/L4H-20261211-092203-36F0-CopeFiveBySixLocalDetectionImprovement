@@ -6,33 +6,39 @@ def postprocess (q : LossyBox) (f : Fin 5 → Option Bool → Option Bool) (g : 
   fun x y a b => ∑ a' : Option Bool, ∑ b' : Option Bool,
     q x y a' b' * (if f x a'=a ∧ g y b'=b then 1 else 0)
 
-set_option maxRecDepth 4096 in
-theorem local_postprocess {q : LossyBox} (h : isLocal q) (f : Fin 5 → Option Bool → Option Bool)
-    (g : Fin 6 → Option Bool → Option Bool) : isLocal (postprocess q f g) := by
+theorem postprocess_ensemble {ι : Type} [Fintype ι] (q : LossyBox) (w : ι → ℝ) (r : ι → Strategy)
+    (hw : ∀ t, 0 ≤ w t) (hW : ∑ t,w t=1)
+    (hq : ∀ x y a b, q x y a b = ∑ t,w t*indicator (r t) x y a b)
+    (f : Fin 5 → Option Bool → Option Bool) (g : Fin 6 → Option Bool → Option Bool) :
+    isLocal (postprocess q f g) := by
   classical
-  obtain ⟨w,hw,hW,hq⟩ := h
-  let s : Strategy → Strategy := fun t => (fun x => f x (t.1 x),fun y => g y (t.2 y))
+  let s : ι → Strategy := fun t => (fun x => f x ((r t).1 x),fun y => g y ((r t).2 y))
   apply local_of_ensemble w s hw hW
   intro x y a b
   unfold postprocess
-  simp only [hq, Finset.sum_mul]
+  simp only [hq, indicator, Finset.sum_mul]
   rw [Finset.sum_comm]
-  simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (Option Bool))) (t := (Finset.univ : Finset Strategy))]
+  simp_rw [Finset.sum_comm (s := (Finset.univ : Finset (Option Bool))) (t := (Finset.univ : Finset ι))]
   apply Finset.sum_congr rfl
   intro t ht
-  have h₁ (a' : Option Bool) : (∑ b' : Option Bool, w t * (if t.1 x = a' ∧ t.2 y = b' then 1 else 0) *
+  have h₁ (a' : Option Bool) : (∑ b' : Option Bool, w t * (if (r t).1 x = a' ∧ (r t).2 y = b' then 1 else 0) *
       (if f x a' = a ∧ g y b' = b then 1 else 0)) =
-      w t * (if t.1 x=a' ∧ f x a'=a ∧ g y (t.2 y)=b then 1 else 0) := by
-    rw [Finset.sum_eq_single (t.2 y)]
-    · by_cases ha : t.1 x=a' <;> by_cases hb : f x a'=a ∧ g y (t.2 y)=b <;> simp [ha,hb]
+      w t * (if (r t).1 x=a' ∧ f x a'=a ∧ g y ((r t).2 y)=b then 1 else 0) := by
+    rw [Finset.sum_eq_single ((r t).2 y)]
+    · by_cases ha : (r t).1 x=a' <;> by_cases hb : f x a'=a ∧ g y ((r t).2 y)=b <;> simp [ha,hb]
     · intro u hu hne; simp [Ne.symm hne]
     · simp
   rw [Finset.sum_comm]
   simp_rw [h₁]
-  rw [Finset.sum_eq_single (t.1 x)]
-  · simp [indicator,s]
+  rw [Finset.sum_eq_single ((r t).1 x)]
+  · simp [s]
   · intro u hu hne; simp [Ne.symm hne]
   · simp
+
+theorem local_postprocess {q : LossyBox} (h : isLocal q) (f : Fin 5 → Option Bool → Option Bool)
+    (g : Fin 6 → Option Bool → Option Bool) : isLocal (postprocess q f g) := by
+  obtain ⟨w,hw,hW,hq⟩ := h
+  exact postprocess_ensemble q w id hw hW hq f g
 
 def overrideOutcome (fixed sign : Bool) (a : Option Bool) : Option Bool :=
   a.map fun u => if fixed then sign else u
@@ -65,15 +71,50 @@ noncomputable def lossyPair (eta : ℝ) (p : Bool → Bool → ℝ) (a b : Optio
 theorem lossy_pair (eta : ℝ) (p : Box) (x : Fin 5) (y : Fin 6) (a b : Option Bool) :
     lossy eta p x y a b = lossyPair eta (p x y) a b := by cases a <;> cases b <;> rfl
 
-set_option maxRecDepth 4096 in
-set_option maxHeartbeats 1000000 in
+theorem partial_pair_loss_false_false (eta : ℝ) (sa sb parity : Bool) (a b : Option Bool) :
+    lossyPair eta (partialPair false false sa sb parity) a b = ∑ a' : Option Bool, ∑ b' : Option Bool,
+      lossyPair eta (fun a b => if (a != b)=parity then 1/2 else 0) a' b' *
+        (if overrideOutcome false sa a'=a ∧ overrideOutcome false sb b'=b then 1 else 0) := by
+  rcases a with _ | (_ | _) <;> rcases b with _ | (_ | _) <;>
+    cases sa <;> cases sb <;> cases parity <;>
+    norm_num [lossyPair,partialPair,overrideOutcome,Fintype.sum_option]
+
+theorem partial_pair_loss_false_true (eta : ℝ) (sa sb parity : Bool) (a b : Option Bool) :
+    lossyPair eta (partialPair false true sa sb parity) a b = ∑ a' : Option Bool, ∑ b' : Option Bool,
+      lossyPair eta (fun a b => if (a != b)=parity then 1/2 else 0) a' b' *
+        (if overrideOutcome false sa a'=a ∧ overrideOutcome true sb b'=b then 1 else 0) := by
+  rcases a with _ | (_ | _) <;> rcases b with _ | (_ | _) <;>
+    cases sa <;> cases sb <;> cases parity <;>
+    norm_num [lossyPair,partialPair,overrideOutcome,Fintype.sum_option]
+  all_goals ring
+
+theorem partial_pair_loss_true_false (eta : ℝ) (sa sb parity : Bool) (a b : Option Bool) :
+    lossyPair eta (partialPair true false sa sb parity) a b = ∑ a' : Option Bool, ∑ b' : Option Bool,
+      lossyPair eta (fun a b => if (a != b)=parity then 1/2 else 0) a' b' *
+        (if overrideOutcome true sa a'=a ∧ overrideOutcome false sb b'=b then 1 else 0) := by
+  rcases a with _ | (_ | _) <;> rcases b with _ | (_ | _) <;>
+    cases sa <;> cases sb <;> cases parity <;>
+    norm_num [lossyPair,partialPair,overrideOutcome,Fintype.sum_option]
+  all_goals ring
+
+theorem partial_pair_loss_true_true (eta : ℝ) (sa sb parity : Bool) (a b : Option Bool) :
+    lossyPair eta (partialPair true true sa sb parity) a b = ∑ a' : Option Bool, ∑ b' : Option Bool,
+      lossyPair eta (fun a b => if (a != b)=parity then 1/2 else 0) a' b' *
+        (if overrideOutcome true sa a'=a ∧ overrideOutcome true sb b'=b then 1 else 0) := by
+  rcases a with _ | (_ | _) <;> rcases b with _ | (_ | _) <;>
+    cases sa <;> cases sb <;> cases parity <;>
+    norm_num [lossyPair,partialPair,overrideOutcome,Fintype.sum_option]
+  all_goals ring
+
 theorem partial_pair_loss (eta : ℝ) (da db sa sb parity : Bool) (a b : Option Bool) :
     lossyPair eta (partialPair da db sa sb parity) a b = ∑ a' : Option Bool, ∑ b' : Option Bool,
       lossyPair eta (fun a b => if (a != b)=parity then 1/2 else 0) a' b' *
         (if overrideOutcome da sa a'=a ∧ overrideOutcome db sb b'=b then 1 else 0) := by
-  rcases a with _ | (_ | _) <;> rcases b with _ | (_ | _) <;>
-    cases da <;> cases db <;> cases sa <;> cases sb <;> cases parity <;>
-    norm_num [lossyPair,partialPair,overrideOutcome,Fintype.sum_option] <;> ring
+  cases da <;> cases db
+  · exact partial_pair_loss_false_false _ _ _ _ _ _
+  · exact partial_pair_loss_false_true _ _ _ _ _ _
+  · exact partial_pair_loss_true_false _ _ _ _ _ _
+  · exact partial_pair_loss_true_true _ _ _ _ _ _
 
 theorem local_partial (da : Fin 5 → Bool) (db : Fin 6 → Bool) (sa : Fin 5 → Bool) (sb : Fin 6 → Bool)
     (parity : Pattern) : isLocal (lossy (13/30) (partialBox da db sa sb parity)) := by

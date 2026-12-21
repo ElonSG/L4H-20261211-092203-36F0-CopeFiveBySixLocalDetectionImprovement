@@ -22,18 +22,24 @@ theorem lossy_relabel (eta : ℝ) (f : Pattern) (rx : Fin 5 → Fin 5) (cy : Fin
     cases ha : flipA x <;> cases hb : flipB y <;> cases hf : f (rx x) (cy y) <;>
     simp [lossy, flipOutcome, relabel, pr, ha, hb, hf]
 
-set_option maxRecDepth 4096 in
-theorem local_relabel {eta : ℝ} (f : Pattern) (rx : Fin 5 → Fin 5) (cy : Fin 6 → Fin 6)
-    (flipA : Fin 5 → Bool) (flipB : Fin 6 → Bool) (h : isLocal (lossy eta (pr f))) :
+theorem relabel_ensemble {ι : Type} [Fintype ι] {eta : ℝ} (f : Pattern) (rx : Fin 5 → Fin 5) (cy : Fin 6 → Fin 6)
+    (flipA : Fin 5 → Bool) (flipB : Fin 6 → Bool) (w : ι → ℝ) (r : ι → Strategy)
+    (hw : ∀ i, 0 ≤ w i) (hs : ∑ i,w i=1)
+    (hq : ∀ x y a b, lossy eta (pr f) x y a b = ∑ t,w t * indicator (r t) x y a b) :
     isLocal (lossy eta (pr (relabel f rx cy flipA flipB))) := by
-  obtain ⟨w,hw,hs,h⟩ := h
-  let s : Strategy → Strategy := fun t =>
-    (fun x => flipOutcome (flipA x) (t.1 (rx x)), fun y => flipOutcome (flipB y) (t.2 (cy y)))
+  let s : ι → Strategy := fun t =>
+    (fun x => flipOutcome (flipA x) ((r t).1 (rx x)), fun y => flipOutcome (flipB y) ((r t).2 (cy y)))
   apply local_of_ensemble w s hw hs
   intro x y a b
-  rw [lossy_relabel,h]
+  rw [lossy_relabel,hq]
   apply Finset.sum_congr rfl
   intro t ht
   simp only [indicator,s,flipOutcome_eq]
+
+theorem local_relabel {eta : ℝ} (f : Pattern) (rx : Fin 5 → Fin 5) (cy : Fin 6 → Fin 6)
+    (flipA : Fin 5 → Bool) (flipB : Fin 6 → Bool) (h : isLocal (lossy eta (pr f))) :
+    isLocal (lossy eta (pr (relabel f rx cy flipA flipB))) := by
+  obtain ⟨w,hw,hs,hq⟩ := h
+  exact relabel_ensemble f rx cy flipA flipB w id hw hs hq
 
 end Detection

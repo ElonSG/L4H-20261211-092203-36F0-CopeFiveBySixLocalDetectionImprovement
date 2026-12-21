@@ -37,13 +37,14 @@ theorem lossy_mixture (eta : ℝ) (w : ι → ℝ) (p : ι → Box) (hw : ∑ i,
       intro i hi
       ring
 
-set_option maxRecDepth 4096 in
-theorem local_mixture (eta : ℝ) (w : ι → ℝ) (p : ι → Box) (hw : ∀ i,0≤w i) (hW : ∑ i,w i=1)
-    (hp : ∀ i,isLocal (lossy eta (p i))) : isLocal (lossy eta (mixture w p)) := by
+theorem mixture_ensemble {σ : Type} [Fintype σ] (eta : ℝ) (w : ι → ℝ) (p : ι → Box)
+    (hw : ∀ i,0≤w i) (hW : ∑ i,w i=1) (v : ι → σ → ℝ) (r : σ → Strategy)
+    (hv : ∀ i t, 0≤v i t) (hV : ∀ i, ∑ t,v i t=1)
+    (he : ∀ i x y a b, lossy eta (p i) x y a b = ∑ t,v i t*indicator (r t) x y a b) :
+    isLocal (lossy eta (mixture w p)) := by
   classical
-  choose v hv hV he using hp
-  let u : ι × Strategy → ℝ := fun it => w it.1 * v it.1 it.2
-  apply local_of_ensemble u Prod.snd
+  let u : ι × σ → ℝ := fun it => w it.1 * v it.1 it.2
+  apply local_of_ensemble u (fun it => r it.2)
   · intro it
     exact mul_nonneg (hw _) (hv _ _)
   · rw [Fintype.sum_prod_type]
@@ -57,5 +58,11 @@ theorem local_mixture (eta : ℝ) (w : ι → ℝ) (p : ι → Box) (hw : ∀ i,
     intro t ht
     unfold u indicator
     ring
+
+theorem local_mixture (eta : ℝ) (w : ι → ℝ) (p : ι → Box) (hw : ∀ i,0≤w i) (hW : ∑ i,w i=1)
+    (hp : ∀ i,isLocal (lossy eta (p i))) : isLocal (lossy eta (mixture w p)) := by
+  classical
+  choose v hv hV he using hp
+  exact mixture_ensemble eta w p hw hW v id hv hV he
 
 end Detection

@@ -83,7 +83,6 @@ def event (a b a' b' : Option Bool) : ℝ := if a=a' ∧ b=b' then 1 else 0
 noncomputable def average (dA dB u v : Bool) (a b : Option Bool) : ℝ :=
   (event (output dA u false) (output dB v false) a b + event (output dA u true) (output dB v true) a b)/2
 
-set_option maxRecDepth 4096 in
 theorem average_formula (dA dB u v : Bool) (a b : Option Bool) :
     average dA dB u v a b = match a,b with
     | some a, some b => if dA && dB && ((a != b) == (u != v)) then 1/2 else 0
