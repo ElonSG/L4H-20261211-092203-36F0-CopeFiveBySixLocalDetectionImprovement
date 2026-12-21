@@ -1,6 +1,5 @@
 import PairAlgebra
 import Marginals
-import Exact
 
 namespace Detection
 
@@ -92,7 +91,5 @@ theorem allNS (p : Box) (hp : isNoSignalling p) : isLocal (lossy (13/30) p) := b
   · exact jointWeight_total p
   · intro mn
     exact local_partial _ _ _ _ _
-
-theorem solution : wishpool_target_prop := frozen.mpr ⟨(13:ℝ)/30,by norm_num,by norm_num,allNS⟩
 
 end Detection
